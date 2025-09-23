@@ -7,10 +7,14 @@ const getAiClient = (): GoogleGenAI => {
   if (ai) {
     return ai;
   }
-  if (!process.env.API_KEY) {
-    throw new Error("API_KEY environment variable is not set.");
+  // FIX: In client-side code on Vercel, environment variables must be prefixed
+  // with VITE_ (or another framework-specific prefix like NEXT_PUBLIC_) to be exposed to the browser.
+  const apiKey = process.env.VITE_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("API_KEY environment variable is not set. Please configure VITE_API_KEY in your deployment settings.");
   }
-  ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  ai = new GoogleGenAI({ apiKey });
   return ai;
 }
 
