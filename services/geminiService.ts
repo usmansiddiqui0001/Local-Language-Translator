@@ -62,6 +62,11 @@ export const translateText = async (text: string, languages: string[]): Promise<
   } catch (error) {
     console.error("Error translating text:", error);
     if (error instanceof Error) {
+        // Check for specific API key-related error messages from Google's API
+        const lowerCaseError = error.message.toLowerCase();
+        if (lowerCaseError.includes('api key not valid') || lowerCaseError.includes('permission denied') || lowerCaseError.includes('api_key_invalid')) {
+             throw new Error("API_KEY_INVALID: The provided API key is not valid or has been rejected by the server.");
+        }
         throw error;
     }
     throw new Error("Failed to get translation from the AI model.");

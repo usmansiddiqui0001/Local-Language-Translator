@@ -144,6 +144,20 @@ const ApiKeyBanner = () => (
       </div>
     </div>
 );
+
+const ApiKeyErrorBanner = () => (
+    <div className="w-full max-w-4xl bg-red-100 border-l-4 border-red-500 text-red-800 p-6 rounded-lg shadow-lg mb-12" role="alert">
+      <h2 className="font-bold text-xl mb-2">समस्या: API Key काम नहीं कर रही है</h2>
+      <p className="mt-2 text-red-900">
+        ऐसा लगता है कि आपने API Key सेट कर दी है, लेकिन यह अमान्य है या सर्वर द्वारा अस्वीकार कर दी गई है। कृपया इन समाधानों को आजमाएँ:
+      </p>
+      <ol className="list-decimal list-inside mt-3 space-y-2 text-red-900">
+        <li><strong>Key की जाँच करें:</strong> सुनिश्चित करें कि आपने Google AI Studio से API Key को सही-सही कॉपी किया है, बिना किसी अतिरिक्त स्पेस के।</li>
+        <li className="font-semibold"><strong>Vercel को Redeploy करें:</strong> Vercel में Key सेव करने के बाद, अपने प्रोजेक्ट को <strong>Redeploy</strong> करना <strong>अनिवार्य</strong> है। यह सबसे आम गलती है। Vercel में 'Deployments' टैब पर जाएँ और 'Redeploy' पर क्लिक करें।</li>
+        <li><strong>नई Key बनाएँ:</strong> अगर समस्या बनी रहती है, तो Google AI Studio पर जाकर एक बिल्कुल नई API Key बनाएँ और उसे Vercel में अपडेट करें।</li>
+      </ol>
+    </div>
+);
 // ------------------------------------
 
 const App: React.FC = () => {
@@ -151,6 +165,7 @@ const App: React.FC = () => {
   const [originalText, setOriginalText] = useState<string | null>(null);
   const [translations, setTranslations] = useState<{ [key: string]: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [apiKeyError, setApiKeyError] = useState<boolean>(false);
 
   const initialEnglish = allLanguages.find(lang => lang.name === 'English');
   const initialHindi = allLanguages.find(lang => lang.name === 'Hindi');
@@ -200,13 +215,20 @@ const App: React.FC = () => {
     if (!originalText || targetLanguages.length === 0) return;
     
     setError(null);
+    setApiKeyError(false);
     try {
         const languageNames = targetLanguages.map(lang => lang.name);
         const result = await translateText(originalText, languageNames);
         setTranslations(result);
         setStatus(AppStatus.SUCCESS);
     } catch (err) {
-        setError(err instanceof Error ? err.message : "An unknown error occurred.");
+        const errorMessage = err instanceof Error ? err.message : "An unknown error occurred.";
+        if (errorMessage.startsWith("API_KEY_INVALID")) {
+            setApiKeyError(true);
+            setError("Your API Key is not working. Please check the instructions above.");
+        } else {
+            setError(errorMessage);
+        }
         setStatus(AppStatus.ERROR);
     }
   }, [originalText, targetLanguages]);
@@ -233,6 +255,7 @@ const App: React.FC = () => {
       setOriginalText(null);
       setTranslations(null);
       setError(null);
+      setApiKeyError(false);
       setStatus(AppStatus.LISTENING);
       recognitionRef.current.start();
     }
@@ -275,6 +298,7 @@ const App: React.FC = () => {
         </header>
 
         {!isApiKeySet && <ApiKeyBanner />}
+        {isApiKeySet && apiKeyError && <ApiKeyErrorBanner />}
 
         <div className="mb-12">
           <RecordButton status={status} onClick={handleRecordClick} disabled={!isApiKeySet} />
@@ -286,7 +310,7 @@ const App: React.FC = () => {
           onChange={handleLanguageChange}
         />
 
-        {error && <p className="text-red-400 bg-red-900/50 p-3 rounded-lg mb-8 text-center">{error}</p>}
+        {error && !apiKeyError && <p className="text-red-400 bg-red-900/50 p-3 rounded-lg mb-8 text-center">{error}</p>}
         
         {originalText && (
           <div className="w-full max-w-3xl mb-8 text-center">
