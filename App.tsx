@@ -67,6 +67,85 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ supportedLanguages,
 };
 // ------------------------------------
 
+// --- Component for API Key Instructions ---
+const ApiKeyBanner = () => (
+    <div className="w-full max-w-4xl bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-6 rounded-lg shadow-lg mb-12" role="alert">
+      <h2 className="font-bold text-xl mb-2">एक्शन आवश्यक: API Key कॉन्फ़िगर करें</h2>
+      <p className="mt-2 text-yellow-900">
+        ट्रांसलेशन सेवा ऑफ़लाइन है क्योंकि Google Gemini API Key नहीं मिली है। इसे ठीक करने के लिए, कृपया अपने Vercel प्रोजेक्ट सेटिंग्स में ये कदम उठाएँ:
+      </p>
+      <ol className="list-decimal list-inside mt-3 space-y-2 text-yellow-900">
+        <li>अपने Vercel प्रोजेक्ट की <strong>Settings &gt; Environment Variables</strong> पर जाएँ।</li>
+        <li>एक नया वेरिएबल बनाएँ।</li>
+        <li>नाम (Name) को <code className="bg-yellow-200 text-yellow-900 font-mono px-2 py-1 rounded">VITE_API_KEY</code> पर सेट करें।</li>
+        <li>मान (Value) में अपनी Google Gemini API key पेस्ट करें।</li>
+        <li className="font-semibold"><strong>Save</strong> करें और अपने प्रोजेक्ट को <strong>Redeploy</strong> करें। यह सबसे ज़रूरी कदम है।</li>
+      </ol>
+
+      <div className="mt-6 border-t border-yellow-300 pt-4">
+        <h3 className="font-bold text-lg mb-2 text-yellow-900">वेरिएबल बनाने का ऑप्शन कहाँ मिलेगा?</h3>
+        <p className="text-sm text-yellow-900 mb-4">नीचे दी गई तस्वीर देखें। आपको Vercel में ऐसी ही स्क्रीन दिखेगी।</p>
+        <div className="bg-white/80 p-4 rounded-lg border border-gray-300 shadow-inner">
+            <div className="flex items-center mb-4">
+                <div className="flex-1">
+                    <p className="text-gray-600 text-sm">Project</p>
+                    <p className="text-black font-bold text-lg">your-project-name</p>
+                </div>
+                <div className="flex space-x-2">
+                    <span className="bg-gray-200 text-gray-700 text-sm px-3 py-1 rounded-md">Overview</span>
+                    <span className="bg-blue-100 text-blue-800 text-sm font-semibold px-3 py-1 rounded-md border border-blue-300">Settings</span>
+                </div>
+            </div>
+
+            <div className="flex flex-col md:flex-row">
+                <div className="w-full md:w-1/4 pr-4 mb-4 md:mb-0 md:border-r md:border-gray-200">
+                    <ul className="space-y-2 text-sm">
+                        <li className="text-gray-500">General</li>
+                        <li className="text-gray-500">Domains</li>
+                        <li className="bg-blue-50 text-blue-700 font-semibold p-2 rounded-md -ml-2">Environment Variables</li>
+                        <li className="text-gray-500">Integrations</li>
+                    </ul>
+                </div>
+
+                <div className="w-full md:w-3/4 md:pl-4">
+                    <h4 className="font-bold text-gray-800 mb-3">Environment Variables</h4>
+                    <p className="text-sm text-gray-600 mb-4">ये वेरिएबल्स आपके डिप्लॉयमेंट में उपलब्ध होंगे।</p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                        <div className="col-span-3 md:col-span-1">
+                            <label className="block text-sm font-medium text-gray-700">Name</label>
+                            <div className="mt-1 relative rounded-md shadow-sm">
+                                <input type="text" readOnly value="VITE_API_KEY" className="block w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-900"/>
+                                <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center font-bold text-sm">1</div>
+                            </div>
+                        </div>
+                        <div className="col-span-3 md:col-span-1">
+                            <label className="block text-sm font-medium text-gray-700">Value</label>
+                             <div className="mt-1 relative rounded-md shadow-sm">
+                                <input type="text" readOnly value="आपकी API Key यहाँ पेस्ट करें" className="block w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-900" />
+                                <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center font-bold text-sm">2</div>
+                            </div>
+                        </div>
+                        <div className="col-span-3 md:col-span-1">
+                             <div className="mt-1 relative">
+                                <button className="w-full bg-black text-white px-4 py-2 rounded-md font-semibold">Save</button>
+                                <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center font-bold text-sm">3</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">
+                        <span className="font-bold text-red-500">①</span> नाम में <code className="text-xs">VITE_API_KEY</code> डालें। <br/>
+                        <span className="font-bold text-red-500">②</span> वैल्यू में अपनी Key पेस्ट करें। <br/>
+                        <span className="font-bold text-red-500">③</span> 'Save' बटन पर क्लिक करें।
+                    </p>
+                </div>
+            </div>
+        </div>
+      </div>
+    </div>
+);
+// ------------------------------------
+
 const App: React.FC = () => {
   const [status, setStatus] = useState<AppStatus>(AppStatus.IDLE);
   const [originalText, setOriginalText] = useState<string | null>(null);
@@ -80,6 +159,7 @@ const App: React.FC = () => {
   const [targetLanguages, setTargetLanguages] = useState<Language[]>(initialSelection);
 
   const recognitionRef = useRef<ISpeechRecognition | null>(null);
+  const isApiKeySet = !!process.env.VITE_API_KEY;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -139,7 +219,7 @@ const App: React.FC = () => {
 
 
   const handleRecordClick = () => {
-    if (!recognitionRef.current) return;
+    if (!recognitionRef.current || !isApiKeySet) return;
 
     if (targetLanguages.length === 0) {
       setError("Please select at least one target language.");
@@ -194,8 +274,10 @@ const App: React.FC = () => {
           </p>
         </header>
 
+        {!isApiKeySet && <ApiKeyBanner />}
+
         <div className="mb-12">
-          <RecordButton status={status} onClick={handleRecordClick} />
+          <RecordButton status={status} onClick={handleRecordClick} disabled={!isApiKeySet} />
         </div>
 
         <LanguageSelector 

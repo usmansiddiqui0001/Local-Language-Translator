@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { AppStatus } from '../types';
 import Icon from './Icon';
@@ -7,13 +6,18 @@ import Spinner from './Spinner';
 interface RecordButtonProps {
   status: AppStatus;
   onClick: () => void;
+  disabled?: boolean;
 }
 
-const RecordButton: React.FC<RecordButtonProps> = ({ status, onClick }) => {
+const RecordButton: React.FC<RecordButtonProps> = ({ status, onClick, disabled: externallyDisabled = false }) => {
   const isRecording = status === AppStatus.LISTENING;
   const isLoading = status === AppStatus.PROCESSING;
+  const isDisabled = isLoading || externallyDisabled;
 
   const getButtonText = () => {
+    if (externallyDisabled) {
+      return 'Configure API Key';
+    }
     switch (status) {
       case AppStatus.LISTENING:
         return 'Listening...';
@@ -36,12 +40,12 @@ const RecordButton: React.FC<RecordButtonProps> = ({ status, onClick }) => {
     disabled:opacity-50 disabled:cursor-not-allowed
     text-white shadow-lg
     ${isRecording ? 'bg-red-500 animate-pulse shadow-red-400/50 focus:ring-red-400' : ''}
-    ${isLoading ? 'bg-gray-500 shadow-gray-400/50 focus:ring-gray-400' : ''}
-    ${!isRecording && !isLoading ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/50 focus:ring-blue-400' : ''}
+    ${isLoading || externallyDisabled ? 'bg-gray-500 shadow-gray-400/50 focus:ring-gray-400' : ''}
+    ${!isRecording && !isLoading && !externallyDisabled ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/50 focus:ring-blue-400' : ''}
   `;
 
   return (
-    <button onClick={onClick} className={buttonClass} disabled={isLoading}>
+    <button onClick={onClick} className={buttonClass} disabled={isDisabled}>
       <div className="w-16 h-16 mb-2">
         {isLoading ? <Spinner className="w-16 h-16" /> : 
          isRecording ? <Icon name="stop" className="w-16 h-16" /> :
