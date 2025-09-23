@@ -1,0 +1,7 @@
+{
+  "name": "Local Language Translator",
+  "description": "Speak in your local language or dialect, and this app will instantly translate it into Hindi and English with voice output. Perfect for villagers, shopkeepers, and travelers.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

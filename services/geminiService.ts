@@ -1,0 +1,53 @@
+
+import { GoogleGenAI, Type } from "@google/genai";
+
+if (!process.env.API_KEY) {
+    throw new Error("API_KEY environment variable is not set.");
+}
+
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+
+export const translateText = async (text: string, languages: string[]): Promise<{ [key: string]: string }> => {
+  try {
+    const properties: { [key: string]: { type: Type; description: string } } = {};
+    languages.forEach(lang => {
+      properties[lang.toLowerCase()] = {
+        type: Type.STRING,
+        description: `The translated text in ${lang}.`,
+      };
+    });
+
+    const translationSchema = {
+      type: Type.OBJECT,
+      properties,
+      required: languages.map(lang => lang.toLowerCase()),
+    };
+
+    const prompt = `You are an expert translator specializing in world languages and particularly Indian dialects. A user will provide a text which could be in any local Indian language, dialect, or even Hinglish (a mix of Hindi and English). Your task is to accurately translate this text into the following languages: ${languages.join(', ')}. Provide the output as a JSON object where keys are the language names in lowercase (e.g., "english", "hindi"). Do not add any extra explanations or text outside of the JSON object. For example, if the input is 'kaisa hai?' and the target languages are English and French, the output should be {"english": "How are you?", "french": "Comment ça va ?"}. Now, translate the following text: "${text}"`;
+    
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: translationSchema,
+      }
+    });
+
+    const jsonString = response.text.trim();
+    const parsed = JSON.parse(jsonString);
+
+    if (parsed && typeof parsed === 'object') {
+        const missingLang = languages.find(lang => typeof parsed[lang.toLowerCase()] !== 'string');
+        if (missingLang) {
+            throw new Error(`API response missing translation for: ${missingLang}`);
+        }
+        return parsed;
+    } else {
+        throw new Error("Invalid translation format from API.");
+    }
+  } catch (error) {
+    console.error("Error translating text:", error);
+    throw new Error("Failed to get translation from the AI model.");
+  }
+};
